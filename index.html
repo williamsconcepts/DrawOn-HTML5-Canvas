@@ -6,10 +6,15 @@
   <link rel="icon" href="https://fav.farm/🔥" />
 </head>
 <body>
+<div id="controls" style="position: fixed; top: 10px; right: 10px; z-index: 1000; background: rgba(0, 0, 0, 0.7); padding: 10px; border-radius: 5px;">
+  <button id="clearBtn" style="padding: 8px 16px; font-size: 14px; cursor: pointer; background: #ff6b6b; color: white; border: none; border-radius: 4px;">Clear Canvas</button>
+</div>
 <canvas id="draw" width="800" height="800"></canvas>
 <script>
   const canvas = document.querySelector('#draw');
   const ctx = canvas.getContext('2d');
+  const clearBtn = document.querySelector('#clearBtn');
+  
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
   ctx.strokeStyle = '#BADA55';
@@ -22,6 +27,30 @@
   let lastX = 0;
   let lastY = 0;
   let hue = 0;
+
+  // Save canvas to localStorage
+  function saveDrawing() {
+    const dataURL = canvas.toDataURL('image/png');
+    localStorage.setItem('canvasDrawing', dataURL);
+  }
+
+  // Load canvas from localStorage
+  function loadDrawing() {
+    const savedDrawing = localStorage.getItem('canvasDrawing');
+    if (savedDrawing) {
+      const img = new Image();
+      img.onload = function() {
+        ctx.drawImage(img, 0, 0);
+      };
+      img.src = savedDrawing;
+    }
+  }
+
+  // Clear canvas and localStorage
+  function clearCanvas() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    localStorage.removeItem('canvasDrawing');
+  }
 
   function draw(e) {
     if (!isDrawing) return; // stops the function from running when they are not moused down
@@ -37,6 +66,7 @@
     if (hue >= 360) {
       hue = 0;
     }
+    saveDrawing(); // Save after each drawing stroke
   }
 
   canvas.addEventListener('mousedown', (e) => {
@@ -47,6 +77,10 @@
   canvas.addEventListener('mousemove', draw);
   canvas.addEventListener('mouseup', () => isDrawing = false);
   canvas.addEventListener('mouseout', () => isDrawing = false);
+  clearBtn.addEventListener('click', clearCanvas);
+  
+  // Load drawing on page load
+  window.addEventListener('load', loadDrawing);
   
 </script>
 
